@@ -216,6 +216,25 @@ body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7
 .mood-day.empty:hover{transform:none}
 .mood-note{margin-top:24px;color:var(--muted);font-size:13px;letter-spacing:.18em;text-align:center}
 @media(max-width:760px){.corner{grid-template-columns:1fr}.mood-box{padding:34px 20px}.mood-day .m{font-size:16px}}
+
+/* 照片点放大 lightbox */
+.film img,.gallery img,.note-card img{cursor:zoom-in}
+.lightbox{position:fixed;inset:0;z-index:20;background:rgba(29,27,23,.92);display:none;
+ align-items:center;justify-content:center;flex-direction:column;padding:24px}
+.lightbox.open{display:flex}
+.lightbox img{max-width:min(94vw,1100px);max-height:82vh;object-fit:contain;display:block;
+ box-shadow:0 30px 80px rgba(0,0,0,.5);background:#111}
+.lightbox .lb-cap{margin-top:18px;color:#e8dfcf;letter-spacing:.3em;font-size:14px;text-align:center}
+.lightbox .lb-count{margin-top:6px;color:#a99f8a;letter-spacing:.3em;font-size:12px}
+.lb-btn{position:absolute;background:rgba(250,247,240,.1);border:1px solid rgba(250,247,240,.35);
+ color:#faf7f0;width:48px;height:48px;border-radius:50%;font-size:24px;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;transition:.25s;font-family:var(--serif);z-index:2}
+.lb-btn:hover{background:rgba(250,247,240,.25)}
+.lb-close{top:20px;right:20px}
+.lb-prev{left:18px;top:50%;transform:translateY(-50%)}
+.lb-next{right:18px;top:50%;transform:translateY(-50%)}
+body.lb-lock{overflow:hidden}
+@media(max-width:760px){.lb-prev{left:8px}.lb-next{right:8px}.lb-btn{width:42px;height:42px}}
 </style>
 </head>
 <body>
@@ -416,6 +435,14 @@ body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7
     <small>贝贝 · HVC9631.LOC.CC</small>
   </footer>
 </div>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="照片放大查看" aria-hidden="true">
+  <button class="lb-btn lb-close" id="lbClose" type="button" aria-label="关闭">×</button>
+  <button class="lb-btn lb-prev" id="lbPrev" type="button" aria-label="上一张">‹</button>
+  <img id="lbImg" src="" alt="">
+  <p class="lb-cap" id="lbCap"></p>
+  <p class="lb-count" id="lbCount"></p>
+  <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="下一张">›</button>
+</div>
 <script>
 const deck=document.getElementById('deck'),btn=document.getElementById('playBtn'),bgm=document.getElementById('bgm'),hint=document.getElementById('autoHint');
 const fill=document.getElementById('progressFill'),cur=document.getElementById('curTime'),dur=document.getElementById('durTime'),prog=document.getElementById('progress');
@@ -535,6 +562,73 @@ btn.addEventListener('click',()=>set(!on));})();
    viewY=now.getFullYear();viewM=now.getMonth();
    sel=keyOf(now.getFullYear(),now.getMonth(),now.getDate());render();});
  render();
+})();
+
+// 照片点放大：相册 / 日常 / 日记照片全屏查看，点背景或 × 关闭，左右切换
+(function(){
+ const lb=document.getElementById('lightbox'),img=document.getElementById('lbImg'),
+ cap=document.getElementById('lbCap'),count=document.getElementById('lbCount');
+ if(!lb)return;
+ const SEL='.film img,.gallery img,.note-card img';
+ let list=[],idx=0;
+ function visibleImgs(){
+   return Array.from(document.querySelectorAll(SEL)).filter(el=>{
+     const fig=el.closest('figure');
+     return !(fig&&fig.classList.contains('hide'));
+   });
+ }
+ function captionOf(el){
+   const fig=el.closest('figure');
+   if(fig){const c=fig.querySelector('figcaption');if(c)return c.textContent.trim().replace(/\s+/g,' · ');}
+   const card=el.closest('.note-card');
+   if(card){const p=card.querySelector('p:not(.date):not(.jp-line)');if(p)return p.textContent.trim().replace(/\s+/g,' ');}
+   return el.alt||'';
+ }
+ function show(i){
+   if(!list.length)return;
+   idx=(i+list.length)%list.length;
+   const el=list[idx];
+   img.src=el.currentSrc||el.src;img.alt=el.alt||'';
+   cap.textContent=captionOf(el);
+   count.textContent=(idx+1)+' / '+list.length;
+   // 预加载相邻照片，切换更顺
+   [idx-1,idx+1].forEach(j=>{const n=list[(j+list.length)%list.length];if(n){const p=new Image();p.src=n.currentSrc||n.src;}});
+ }
+ function open(el){
+   list=visibleImgs();idx=Math.max(0,list.indexOf(el));
+   show(idx);
+   lb.classList.add('open');lb.setAttribute('aria-hidden','false');
+   document.body.classList.add('lb-lock');
+ }
+ function close(){
+   lb.classList.remove('open');lb.setAttribute('aria-hidden','true');
+   document.body.classList.remove('lb-lock');img.src='';
+ }
+ document.querySelectorAll(SEL).forEach(el=>{
+   el.setAttribute('tabindex','0');el.setAttribute('role','button');
+   el.setAttribute('aria-label','放大查看：'+(el.alt||'照片'));
+   el.addEventListener('click',()=>open(el));
+   el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(el);}});
+ });
+ document.getElementById('lbClose').addEventListener('click',e=>{e.stopPropagation();close();});
+ document.getElementById('lbPrev').addEventListener('click',e=>{e.stopPropagation();show(idx-1);});
+ document.getElementById('lbNext').addEventListener('click',e=>{e.stopPropagation();show(idx+1);});
+ // 点背景（图片和按钮以外）关闭
+ lb.addEventListener('click',e=>{if(e.target===lb||e.target===cap||e.target===count)close();});
+ document.addEventListener('keydown',e=>{
+   if(!lb.classList.contains('open'))return;
+   if(e.key==='Escape')close();
+   else if(e.key==='ArrowLeft')show(idx-1);
+   else if(e.key==='ArrowRight')show(idx+1);
+ });
+ // 手机左右滑动切换
+ let tx=null;
+ lb.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;},{passive:true});
+ lb.addEventListener('touchend',e=>{
+   if(tx===null)return;
+   const dx=e.changedTouches[0].clientX-tx;tx=null;
+   if(Math.abs(dx)>45)show(idx+(dx<0?1:-1));
+ },{passive:true});
 })();
 </script>
 </body>
