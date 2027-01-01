@@ -141,14 +141,39 @@ footer small{letter-spacing:.3em;font-size:12px}
   .player{grid-template-columns:1fr;padding:42px 26px;gap:40px;text-align:center}
   section{padding:52px 0}
 }
+
+/* 时间问候 + 关于我 + 季节彩蛋 */
+body{transition:background 1.2s ease}
+body[data-time="morning"]{--oat:#f5f0e2;--clay:#c9a87c}
+body[data-time="noon"]{--oat:#f3efe6}
+body[data-time="afternoon"]{--oat:#f2ead9;--clay:#bf9a7a}
+body[data-time="evening"]{--oat:#ece2d2;--paper:#f6efe2;--clay:#b98d6f}
+body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7466}
+.greet{margin-top:20px;font-size:15px;letter-spacing:.3em;color:var(--clay)}
+.greet .jp-g{color:var(--muted);font-size:13px;letter-spacing:.2em}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:3}
+.snow-btn{position:fixed;right:18px;bottom:18px;z-index:4;background:var(--paper);border:1px solid var(--line);
+ color:var(--muted);font-family:var(--serif);padding:8px 18px;border-radius:999px;cursor:pointer;
+ font-size:13px;letter-spacing:.25em;box-shadow:0 8px 24px rgba(93,82,62,.16);transition:.3s}
+.snow-btn:hover{color:var(--ink);border-color:var(--clay)}
+.about{display:grid;grid-template-columns:1.2fr .8fr;gap:56px;background:var(--paper);border:1px solid var(--line);padding:52px}
+.about .intro{font-size:17px;line-height:2.05;color:#554c3e}
+.about .intro .jp-line{color:var(--muted);font-size:14px;letter-spacing:.14em;margin-top:14px}
+.about ul{list-style:none}
+.about li{padding:16px 0;border-bottom:1px solid var(--line);font-size:15px;letter-spacing:.1em}
+.about li:last-child{border-bottom:none}
+.about li small{display:block;letter-spacing:.45em;color:var(--clay);font-size:11px;margin-bottom:4px}
+@media(max-width:760px){.about{grid-template-columns:1fr;padding:38px 26px;gap:24px}}
 </style>
 </head>
 <body>
 <div class="komorebi" aria-hidden="true"></div>
+<canvas id="snow" aria-hidden="true"></canvas>
+<button class="snow-btn" id="snowBtn" type="button" aria-pressed="true">❄ 关雪</button>
 <div class="wrap">
   <header>
     <span class="brand">贝 贝</span>
-    <nav><a href="#photos">照片</a><a href="#gallery">相册</a><a href="#music">音乐</a><a href="#diary">日记</a><a href="#video">跨年</a></nav>
+    <nav><a href="#photos">照片</a><a href="#gallery">相册</a><a href="#music">音乐</a><a href="#diary">日记</a><a href="#video">跨年</a><a href="#about">关于</a></nav>
   </header>
 
   <div class="hero">
@@ -159,6 +184,7 @@ footer small{letter-spacing:.3em;font-size:12px}
     <p class="sig">好きな音楽を聴いて、ゆっくり生きていく。</p>
     <div class="rule"></div>
     <p class="note">听喜欢的音乐，慢慢地生活。</p>
+    <p class="greet" id="greet"></p>
   </div>
 
   <section id="photos" class="reveal">
@@ -252,6 +278,21 @@ footer small{letter-spacing:.3em;font-size:12px}
     <a href="https://x.com/gxtjsj/status/2138731881374105683" target="_blank" rel="noopener">完整版在 X 上看 →</a></p>
   </section>
 
+  <section id="about" class="reveal">
+    <div class="sec-head"><span class="no">06</span><h2>关于我</h2><span class="jp">わたしのこと</span></div>
+    <div class="about">
+      <div class="intro">
+        <p>你好，我是贝贝，在天津上大学。<br>喜欢日本音乐，听说镰仓很美，有机会想去看看。<br>不会日语，靠翻译软件慢慢聊，性格比较柔软。</p>
+        <p class="jp-line">はじめまして。天津の大学生です。音楽が好きで、ゆっくり生きていきます。</p>
+      </div>
+      <ul>
+        <li><small>最近在听 · LISTENING</small>《春娇与志明》纯音乐</li>
+        <li><small>最近在看 · WATCHING</small>天津海河的夜景</li>
+        <li><small>最近在学 · LEARNING</small>一点点日语，慢慢来</li>
+      </ul>
+    </div>
+  </section>
+
   <footer>
     <p class="big">ゆっくり生きていく</p>
     <small>贝贝 · HVC9631.LOC.CC</small>
@@ -279,6 +320,32 @@ filters.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
 const f=b.dataset.f;document.querySelectorAll('#galleryGrid figure').forEach(fig=>{
 fig.classList.toggle('hide',f!=='all'&&fig.dataset.cat!==f);});});}
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+// 时间问候
+(function(){const h=new Date().getHours();let k,zh,jp;
+if(h>=5&&h<11){k='morning';zh='早上好，新的一天慢慢开始';jp='おはようございます';}
+else if(h>=11&&h<14){k='noon';zh='中午好，记得好好吃饭';jp='こんにちは';}
+else if(h>=14&&h<18){k='afternoon';zh='下午好，喝杯茶歇一会儿';jp='こんにちは';}
+else if(h>=18&&h<23){k='evening';zh='晚上好，今天也辛苦了';jp='こんばんは';}
+else{k='night';zh='夜深了，早点休息';jp='おやすみなさい';}
+document.body.dataset.time=k;
+document.getElementById('greet').innerHTML=zh+' <span class="jp-g">'+jp+'</span>';})();
+// 季节彩蛋：细雪
+(function(){const c=document.getElementById('snow'),ctx=c.getContext('2d'),btn=document.getElementById('snowBtn');
+let W,H,flakes=[],on=!window.matchMedia('(prefers-reduced-motion: reduce)').matches,raf;
+function resize(){W=c.width=innerWidth;H=c.height=innerHeight;
+ const n=Math.min(90,Math.floor(W/14));
+ flakes=Array.from({length:n},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*2.2+.8,
+  s:Math.random()*.55+.25,ph:Math.random()*Math.PI*2,sw:Math.random()*.5+.2}));}
+function draw(t){ctx.clearRect(0,0,W,H);ctx.fillStyle='rgba(255,255,255,.85)';
+ for(const f of flakes){f.y+=f.s;f.x+=Math.sin(t/1600+f.ph)*f.sw*.4;
+  if(f.y>H+4){f.y=-4;f.x=Math.random()*W;}
+  ctx.beginPath();ctx.arc(f.x,f.y,f.r,0,Math.PI*2);ctx.fill();}
+ if(on)raf=requestAnimationFrame(draw);}
+function set(v){on=v;btn.textContent=on?'❄ 关雪':'❄ 飘雪';btn.setAttribute('aria-pressed',on);
+ if(on){raf=requestAnimationFrame(draw);}else{cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H);}}
+resize();addEventListener('resize',resize);set(on);
+btn.addEventListener('click',()=>set(!on));})();
 </script>
 </body>
 </html>
