@@ -66,6 +66,8 @@ section{padding:70px 0}
 .playbtn{margin-top:30px;background:none;border:1px solid var(--ink);color:var(--ink);font-family:var(--serif);
   padding:11px 34px;font-size:14px;letter-spacing:.4em;cursor:pointer;border-radius:999px;transition:.3s}
 .playbtn:hover{background:var(--ink);color:var(--oat)}
+.auto-hint{margin-top:14px;font-size:12px!important;letter-spacing:.24em!important;color:var(--clay)!important;transition:opacity .6s}
+.auto-hint.hide{opacity:0}
 .track{margin-top:22px;font-size:13px;letter-spacing:.28em;color:var(--muted)}
 .track b{font-weight:500;color:var(--ink)}
 .progress{margin-top:14px;height:22px;display:flex;align-items:center;cursor:pointer}
@@ -164,6 +166,48 @@ body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7
 .about li:last-child{border-bottom:none}
 .about li small{display:block;letter-spacing:.45em;color:var(--clay);font-size:11px;margin-bottom:4px}
 @media(max-width:760px){.about{grid-template-columns:1fr;padding:38px 26px;gap:24px}}
+
+/* 书架和滑板角 + 心情日历 */
+.corner{display:grid;grid-template-columns:1fr 1fr;gap:34px}
+.corner-card{background:var(--paper);border:1px solid var(--line);padding:42px 38px}
+.corner-card small{letter-spacing:.5em;color:var(--clay);font-size:11px}
+.corner-card h3{font-size:24px;font-weight:500;letter-spacing:.22em;margin:12px 0 8px}
+.corner-card p{color:var(--muted);font-size:14px;letter-spacing:.08em}
+.shelf{margin:30px 0 8px;border-bottom:6px solid #b49b7d;padding:0 14px;display:flex;align-items:flex-end;gap:7px;min-height:138px}
+.book{flex:1;max-width:46px;border-radius:3px 3px 0 0;display:flex;align-items:center;justify-content:center;
+ writing-mode:vertical-rl;letter-spacing:.3em;font-size:12px;color:#fffdf7;padding:14px 0}
+.book.b1{height:124px;background:var(--sage)} .book.b2{height:108px;background:var(--clay)}
+.book.b3{height:132px;background:#9aa48e} .book.b4{height:100px;background:#cbb79e}
+.book.b5{height:118px;background:#b7a6a0} .book.b6{height:92px;background:#a8b09a;transform:rotate(7deg);transform-origin:bottom left}
+.quote{margin-top:24px;border-left:2px solid var(--clay);padding-left:18px;color:#6d6455;font-size:15px}
+.skate-slot{margin:30px 0 8px;aspect-ratio:4/3;border:1.5px dashed var(--clay);background:rgba(234,227,211,.5);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);text-align:center;padding:20px}
+.skate-slot .big{font-size:34px;color:var(--clay);letter-spacing:.2em}
+.skate-slot span{font-size:13px;letter-spacing:.25em}
+.mood-box{background:var(--paper);border:1px solid var(--line);padding:46px}
+.mood-top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:26px}
+.mood-top h3{font-size:22px;font-weight:500;letter-spacing:.25em}
+.mood-nav button,.mood-pick button{background:none;border:1px solid var(--line);color:var(--muted);font-family:var(--serif);
+ border-radius:999px;cursor:pointer;transition:.3s}
+.mood-nav button{padding:7px 18px;letter-spacing:.2em;font-size:13px;margin-left:8px}
+.mood-nav button:hover,.mood-pick button:hover{color:var(--ink);border-color:var(--clay)}
+.mood-pick{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:28px}
+.mood-pick span{font-size:13px;letter-spacing:.25em;color:var(--muted);margin-right:4px}
+.mood-pick button{width:46px;height:46px;font-size:20px}
+.mood-pick button.on{background:var(--ink);border-color:var(--ink)}
+.mood-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.mood-grid .dow{text-align:center;font-size:12px;letter-spacing:.3em;color:var(--clay);padding:6px 0}
+.mood-day{aspect-ratio:1;border:1px solid var(--line);background:#fffdf7;cursor:pointer;font-family:var(--serif);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);transition:.25s;padding:4px}
+.mood-day:hover{border-color:var(--clay);transform:translateY(-2px)}
+.mood-day .d{font-size:13px}
+.mood-day .m{font-size:19px;line-height:1.2;min-height:23px}
+.mood-day.today{border-color:var(--clay);box-shadow:inset 0 0 0 1px var(--clay)}
+.mood-day.sel{background:var(--oat2)}
+.mood-day.empty{border:none;background:none;cursor:default}
+.mood-day.empty:hover{transform:none}
+.mood-note{margin-top:24px;color:var(--muted);font-size:13px;letter-spacing:.18em;text-align:center}
+@media(max-width:760px){.corner{grid-template-columns:1fr}.mood-box{padding:34px 20px}.mood-day .m{font-size:16px}}
 </style>
 </head>
 <body>
@@ -173,7 +217,7 @@ body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7
 <div class="wrap">
   <header>
     <span class="brand">贝 贝</span>
-    <nav><a href="#photos">照片</a><a href="#gallery">相册</a><a href="#music">音乐</a><a href="#diary">日记</a><a href="#video">跨年</a><a href="#about">关于</a></nav>
+    <nav><a href="#photos">照片</a><a href="#gallery">相册</a><a href="#music">音乐</a><a href="#diary">日记</a><a href="#video">跨年</a><a href="#corner">书架</a><a href="#mood">心情</a><a href="#about">关于</a></nav>
   </header>
 
   <div class="hero">
@@ -236,7 +280,8 @@ body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7
         <div class="progress" id="progress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="bar"><div class="fill" id="progressFill"></div></div></div>
         <div class="time"><span id="curTime">0:00</span><span id="durTime">--:--</span></div>
         <button class="playbtn" id="playBtn" type="button">▶ 播放</button>
-        <audio id="bgm" preload="metadata" loop src="music-chunjiao-zhiming-ambient.mp3"></audio>
+        <p class="auto-hint" id="autoHint">点任意处，音乐就会慢慢响起来</p>
+        <audio id="bgm" preload="auto" loop src="music-chunjiao-zhiming-ambient.mp3"></audio>
       </div>
     </div>
   </section>
@@ -278,8 +323,55 @@ body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7
     <a href="https://x.com/gxtjsj/status/2138731881374105683" target="_blank" rel="noopener">完整版在 X 上看 →</a></p>
   </section>
 
+  <section id="corner" class="reveal">
+    <div class="sec-head"><span class="no">06</span><h2>书架和滑板角</h2><span class="jp">本とスケート</span></div>
+    <div class="corner">
+      <div class="corner-card">
+        <small>BOOKSHELF</small>
+        <h3>小书架</h3>
+        <p>正在读的书，位置先留好，等贝贝来填。</p>
+        <div class="shelf" aria-label="书架占位">
+          <div class="book b1">等你来填</div><div class="book b2">正在读</div>
+          <div class="book b3">书名待定</div><div class="book b4">慢慢读</div>
+          <div class="book b5">喜欢的书</div><div class="book b6">…</div>
+        </div>
+        <p class="quote">一句书摘，也留在这里。<br>读到喜欢的句子，就记下来。</p>
+      </div>
+      <div class="corner-card">
+        <small>SKATE CORNER</small>
+        <h3>滑板角</h3>
+        <p>练滑板的照片或短视频，放这里。</p>
+        <div class="skate-slot">
+          <span class="big">🛹</span>
+          <span>照片 / 短视频位置</span>
+          <span>等贝贝发图，再放上来</span>
+        </div>
+        <p class="quote">摔了也没关系，<br>慢慢练，慢慢来。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="mood" class="reveal">
+    <div class="sec-head"><span class="no">07</span><h2>心情日历</h2><span class="jp">気持ちカレンダー</span></div>
+    <div class="mood-box">
+      <div class="mood-top">
+        <h3 id="moodTitle"></h3>
+        <div class="mood-nav">
+          <button type="button" id="moodPrev">← 上个月</button>
+          <button type="button" id="moodToday">回到今天</button>
+          <button type="button" id="moodNext">下个月 →</button>
+        </div>
+      </div>
+      <div class="mood-pick" id="moodPick">
+        <span>先点一天，再选心情：</span>
+      </div>
+      <div class="mood-grid" id="moodGrid"></div>
+      <p class="mood-note" id="moodNote">每天点一个小图标，攒一个月会很好看。记录保存在这台设备的浏览器里。</p>
+    </div>
+  </section>
+
   <section id="about" class="reveal">
-    <div class="sec-head"><span class="no">06</span><h2>关于我</h2><span class="jp">わたしのこと</span></div>
+    <div class="sec-head"><span class="no">08</span><h2>关于我</h2><span class="jp">わたしのこと</span></div>
     <div class="about">
       <div class="intro">
         <p>你好，我是贝贝，在天津上大学。<br>喜欢日本音乐，听说镰仓很美，有机会想去看看。<br>不会日语，靠翻译软件慢慢聊，性格比较柔软。</p>
@@ -299,12 +391,29 @@ body[data-time="night"]{--oat:#e6dfd2;--paper:#efe8da;--ink:#38332c;--muted:#7d7
   </footer>
 </div>
 <script>
-const deck=document.getElementById('deck'),btn=document.getElementById('playBtn'),bgm=document.getElementById('bgm');
+const deck=document.getElementById('deck'),btn=document.getElementById('playBtn'),bgm=document.getElementById('bgm'),hint=document.getElementById('autoHint');
 const fill=document.getElementById('progressFill'),cur=document.getElementById('curTime'),dur=document.getElementById('durTime'),prog=document.getElementById('progress');
+let autoStarted=false,userStopped=false;
 function fmt(s){if(!isFinite(s))return'--:--';s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
-function sync(){const on=!bgm.paused&&!bgm.ended;deck.classList.toggle('playing',on);btn.textContent=on?'❚❚ 暂停':'▶ 播放';}
-function toggle(){if(bgm.paused){const p=bgm.play();if(p)p.catch(()=>{sync();});}else{bgm.pause();}sync();}
+function sync(){const on=!bgm.paused&&!bgm.ended;deck.classList.toggle('playing',on);btn.textContent=on?'❚❚ 暂停':'▶ 播放';if(hint)hint.classList.toggle('hide',on||autoStarted);}
+function playBgm(){const p=bgm.play();if(p&&p.then)p.then(()=>{autoStarted=true;sync();}).catch(()=>{sync();});else{autoStarted=true;}sync();}
+function toggle(){if(bgm.paused){userStopped=false;playBgm();}else{userStopped=true;autoStarted=true;bgm.pause();}sync();}
 deck.addEventListener('click',toggle);btn.addEventListener('click',toggle);
+// 点任意处自动播放：浏览器不许一进页面就出声，首次点击/触摸后开始；黑胶与唱臂由 sync() 同步
+function autoPlayOnce(e){
+  if(autoStarted||userStopped||!bgm.paused)return;
+  const t=e.target;
+  // 点唱片/播放键本身交给 toggle，避免 pointerdown 先播、click 又误暂停
+  if(t&&t.closest&&t.closest('#deck,#playBtn'))return;
+  // 先点视频就专心看视频，之后再点别处仍可开始音乐
+  if(t&&t.closest&&t.closest('video'))return;
+  playBgm();
+}
+document.addEventListener('pointerdown',autoPlayOnce,{passive:true});
+document.addEventListener('touchstart',autoPlayOnce,{passive:true});
+document.addEventListener('click',autoPlayOnce,{passive:true});
+// 能直接自动播的浏览器就直接播，不能的等首次点击/触摸
+playBgm();
 bgm.addEventListener('play',sync);bgm.addEventListener('pause',sync);bgm.addEventListener('ended',sync);bgm.addEventListener('error',sync);
 bgm.addEventListener('loadedmetadata',()=>{dur.textContent=fmt(bgm.duration);});
 bgm.addEventListener('timeupdate',()=>{cur.textContent=fmt(bgm.currentTime);if(bgm.duration){const pct=bgm.currentTime/bgm.duration*100;fill.style.width=pct+'%';prog.setAttribute('aria-valuenow',Math.round(pct));}});
@@ -346,6 +455,61 @@ function set(v){on=v;btn.textContent=on?'❄ 关雪':'❄ 飘雪';btn.setAttribu
  if(on){raf=requestAnimationFrame(draw);}else{cancelAnimationFrame(raf);ctx.clearRect(0,0,W,H);}}
 resize();addEventListener('resize',resize);set(on);
 btn.addEventListener('click',()=>set(!on));})();
+
+// 心情日历（localStorage 本地保存）
+(function(){
+ const MOODS=[['🌿','平静'],['☀️','开心'],['🎵','听歌'],['☁️','发呆'],['🌧️','低落'],['❄️','想休息'],['✨','期待'],['🫧','清空']];
+ const grid=document.getElementById('moodGrid'),title=document.getElementById('moodTitle'),
+ pick=document.getElementById('moodPick'),note=document.getElementById('moodNote');
+ if(!grid)return;
+ const KEY='beibei-mood-calendar';
+ let data={}; try{data=JSON.parse(localStorage.getItem(KEY)||'{}');}catch(e){data={};}
+ const now=new Date(); let viewY=now.getFullYear(),viewM=now.getMonth();
+ const pad=n=>String(n).padStart(2,'0');
+ const keyOf=(y,m,d)=>y+'-'+pad(m+1)+'-'+pad(d);
+ let sel=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
+ MOODS.forEach(([icon,label])=>{
+   const b=document.createElement('button');b.type='button';b.textContent=icon;
+   b.title=label;b.setAttribute('aria-label','心情：'+label);
+   b.addEventListener('click',()=>{
+     if(data[sel]===icon){delete data[sel];note.textContent='已清除 '+sel+' 的心情。';}
+     else{data[sel]=icon;note.textContent=sel+' · '+label+' '+icon+' 已记下，保存在这台设备里。';}
+     try{localStorage.setItem(KEY,JSON.stringify(data));}catch(e){}
+     render();
+   });
+   pick.appendChild(b);
+ });
+ function render(){
+   title.textContent=viewY+' 年 '+(viewM+1)+' 月';
+   grid.innerHTML='';
+   ['一','二','三','四','五','六','日'].forEach(d=>{
+     const el=document.createElement('div');el.className='dow';el.textContent=d;grid.appendChild(el);});
+   const first=new Date(viewY,viewM,1);
+   const lead=(first.getDay()+6)%7; // 周一为第一列
+   const days=new Date(viewY,viewM+1,0).getDate();
+   for(let i=0;i<lead;i++){const el=document.createElement('div');el.className='mood-day empty';grid.appendChild(el);}
+   const todayKey=keyOf(now.getFullYear(),now.getMonth(),now.getDate());
+   for(let d=1;d<=days;d++){
+     const k=keyOf(viewY,viewM,d);
+     const b=document.createElement('button');b.type='button';
+     b.className='mood-day'+(k===todayKey?' today':'')+(k===sel?' sel':'');
+     b.innerHTML='<span class="d">'+d+'</span><span class="m">'+(data[k]||'')+'</span>';
+     b.setAttribute('aria-label',k+(data[k]?' 心情 '+data[k]:' 未记录'));
+     b.addEventListener('click',()=>{sel=k;render();
+       note.textContent='选中 '+k+'，点上面的小图标记心情，再点一次同样的图标可清除。';});
+     grid.appendChild(b);
+   }
+   // 高亮选中日当前心情
+   const cur=data[sel];
+   pick.querySelectorAll('button').forEach((b,i)=>b.classList.toggle('on',MOODS[i][0]===cur));
+ }
+ document.getElementById('moodPrev').addEventListener('click',()=>{viewM--;if(viewM<0){viewM=11;viewY--;}render();});
+ document.getElementById('moodNext').addEventListener('click',()=>{viewM++;if(viewM>11){viewM=0;viewY++;}render();});
+ document.getElementById('moodToday').addEventListener('click',()=>{
+   viewY=now.getFullYear();viewM=now.getMonth();
+   sel=keyOf(now.getFullYear(),now.getMonth(),now.getDate());render();});
+ render();
+})();
 </script>
 </body>
 </html>
