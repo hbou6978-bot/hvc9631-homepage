@@ -66,6 +66,13 @@ section{padding:70px 0}
 .playbtn{margin-top:30px;background:none;border:1px solid var(--ink);color:var(--ink);font-family:var(--serif);
   padding:11px 34px;font-size:14px;letter-spacing:.4em;cursor:pointer;border-radius:999px;transition:.3s}
 .playbtn:hover{background:var(--ink);color:var(--oat)}
+.track{margin-top:22px;font-size:13px;letter-spacing:.28em;color:var(--muted)}
+.track b{font-weight:500;color:var(--ink)}
+.progress{margin-top:14px;height:22px;display:flex;align-items:center;cursor:pointer}
+.progress .bar{position:relative;flex:1;height:2px;background:var(--line);border-radius:2px}
+.progress .fill{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--clay);border-radius:2px}
+.progress .fill::after{content:"";position:absolute;right:-5px;top:50%;width:10px;height:10px;margin-top:-5px;border-radius:50%;background:var(--clay)}
+.time{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.2em;color:var(--muted);margin-top:2px}
 /* video */
 .video-box{max-width:430px;margin:0 auto;background:#1d1b17;padding:14px;box-shadow:0 24px 55px rgba(60,52,38,.28)}
 .video-box video{width:100%;display:block;aspect-ratio:9/16;object-fit:cover;background:#000}
@@ -197,9 +204,13 @@ footer small{letter-spacing:.3em;font-size:12px}
       </div>
       <div class="txt">
         <small>NOW SPINNING</small>
-        <h3>把日子<br>放成一张唱片</h3>
+        <h3>春娇与志明<br>纯音乐</h3>
         <p>不赶时间。喜欢的旋律慢慢转，<br>日常也跟着慢下来。</p>
+        <p class="track"><b>《春娇与志明》</b> · 纯音乐氛围版</p>
+        <div class="progress" id="progress" role="slider" aria-label="播放进度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" tabindex="0"><div class="bar"><div class="fill" id="progressFill"></div></div></div>
+        <div class="time"><span id="curTime">0:00</span><span id="durTime">--:--</span></div>
         <button class="playbtn" id="playBtn" type="button">▶ 播放</button>
+        <audio id="bgm" preload="metadata" loop src="music-chunjiao-zhiming-ambient.mp3"></audio>
       </div>
     </div>
   </section>
@@ -247,9 +258,19 @@ footer small{letter-spacing:.3em;font-size:12px}
   </footer>
 </div>
 <script>
-const deck=document.getElementById('deck'),btn=document.getElementById('playBtn');
-function toggle(){const on=deck.classList.toggle('playing');btn.textContent=on?'❚❚ 暂停':'▶ 播放';}
+const deck=document.getElementById('deck'),btn=document.getElementById('playBtn'),bgm=document.getElementById('bgm');
+const fill=document.getElementById('progressFill'),cur=document.getElementById('curTime'),dur=document.getElementById('durTime'),prog=document.getElementById('progress');
+function fmt(s){if(!isFinite(s))return'--:--';s=Math.max(0,Math.floor(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
+function sync(){const on=!bgm.paused&&!bgm.ended;deck.classList.toggle('playing',on);btn.textContent=on?'❚❚ 暂停':'▶ 播放';}
+function toggle(){if(bgm.paused){const p=bgm.play();if(p)p.catch(()=>{sync();});}else{bgm.pause();}sync();}
 deck.addEventListener('click',toggle);btn.addEventListener('click',toggle);
+bgm.addEventListener('play',sync);bgm.addEventListener('pause',sync);bgm.addEventListener('ended',sync);bgm.addEventListener('error',sync);
+bgm.addEventListener('loadedmetadata',()=>{dur.textContent=fmt(bgm.duration);});
+bgm.addEventListener('timeupdate',()=>{cur.textContent=fmt(bgm.currentTime);if(bgm.duration){const pct=bgm.currentTime/bgm.duration*100;fill.style.width=pct+'%';prog.setAttribute('aria-valuenow',Math.round(pct));}});
+function seek(e){if(!bgm.duration)return;const r=prog.getBoundingClientRect();const x=(e.touches?e.touches[0].clientX:e.clientX);bgm.currentTime=Math.min(1,Math.max(0,(x-r.left)/r.width))*bgm.duration;}
+prog.addEventListener('click',seek);
+prog.addEventListener('keydown',e=>{if(!bgm.duration)return;if(e.key==='ArrowRight'){bgm.currentTime=Math.min(bgm.duration,bgm.currentTime+5);e.preventDefault();}if(e.key==='ArrowLeft'){bgm.currentTime=Math.max(0,bgm.currentTime-5);e.preventDefault();}});
+document.querySelectorAll('video').forEach(v=>v.addEventListener('play',()=>{if(!bgm.paused)bgm.pause();}));
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.12});
 
 const filters=document.getElementById('filters');
