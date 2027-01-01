@@ -77,6 +77,40 @@ footer .big{font-size:20px;letter-spacing:.35em;color:var(--ink);margin-bottom:1
 footer small{letter-spacing:.3em;font-size:12px}
 .reveal{opacity:0;transform:translateY(26px);transition:opacity .9s ease,transform .9s ease}
 .reveal.on{opacity:1;transform:none}
+/* komorebi 木漏日光影 */
+.komorebi{position:fixed;inset:-20%;pointer-events:none;z-index:1;mix-blend-mode:multiply;opacity:.55;
+  background:
+    radial-gradient(ellipse 420px 260px at 18% 22%,rgba(196,164,140,.35),transparent 70%),
+    radial-gradient(ellipse 300px 200px at 78% 14%,rgba(168,176,154,.30),transparent 70%),
+    radial-gradient(ellipse 520px 320px at 62% 68%,rgba(222,196,150,.28),transparent 70%),
+    radial-gradient(ellipse 260px 180px at 28% 82%,rgba(168,176,154,.22),transparent 70%);
+  filter:blur(28px);animation:komorebi 26s ease-in-out infinite alternate}
+.komorebi::before,.komorebi::after{content:"";position:absolute;inset:0;filter:blur(18px)}
+.komorebi::before{background:radial-gradient(ellipse 180px 120px at 42% 38%,rgba(240,220,170,.5),transparent 70%),radial-gradient(ellipse 140px 100px at 85% 52%,rgba(196,164,140,.4),transparent 70%);animation:komorebi2 19s ease-in-out infinite alternate}
+.komorebi::after{background:repeating-linear-gradient(115deg,transparent 0 90px,rgba(120,110,85,.06) 90px 130px,transparent 130px 240px);animation:komorebi 34s ease-in-out infinite alternate-reverse}
+@keyframes komorebi{from{transform:translate(-2.5%,-1.5%) rotate(-1deg) scale(1)}to{transform:translate(2.5%,2%) rotate(1.2deg) scale(1.06)}}
+@keyframes komorebi2{from{transform:translate(2%,-2%)}to{transform:translate(-3%,2.5%)}}
+@media(prefers-reduced-motion:reduce){.komorebi,.komorebi::before,.komorebi::after{animation:none}}
+.wrap{position:relative;z-index:2}
+/* 碎片日记 */
+.diary{position:relative;background:var(--paper);border:1px solid var(--line);padding:56px 52px 48px;
+  background-image:repeating-linear-gradient(transparent 0 35px,rgba(196,164,140,.16) 35px 36px);background-position:0 26px}
+.diary .tape{position:absolute;top:-14px;left:50%;transform:translateX(-50%) rotate(-2deg);background:rgba(222,203,170,.75);
+  padding:5px 34px;font-size:12px;letter-spacing:.45em;color:#7a6c55}
+.notes{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.note-card{background:#fffdf7;padding:16px 16px 20px;box-shadow:0 14px 34px rgba(93,82,62,.14);position:relative;transition:transform .5s ease}
+.note-card:nth-child(1){transform:rotate(-2deg)}
+.note-card:nth-child(2){transform:translateY(20px) rotate(1.2deg)}
+.note-card:nth-child(3){transform:rotate(-.8deg)}
+.note-card:hover{transform:rotate(0) translateY(-5px)}
+.note-card::before{content:"";position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(3deg);
+  width:86px;height:22px;background:rgba(196,200,178,.65)}
+.note-card img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:saturate(.85) sepia(.12)}
+.note-card .date{margin-top:14px;font-size:12px;letter-spacing:.35em;color:var(--clay)}
+.note-card p{font-family:"Kaiti SC","STKaiti","KaiTi","Noto Serif SC",serif;font-size:16px;line-height:1.85;color:#554c3e;margin-top:6px}
+.note-card .jp-line{color:var(--muted);font-size:13px;letter-spacing:.14em}
+.diary .sign{text-align:right;margin-top:40px;font-family:"Kaiti SC","STKaiti","KaiTi",serif;color:var(--muted);letter-spacing:.25em;font-size:15px}
+@media(max-width:760px){.notes{grid-template-columns:1fr;max-width:380px;margin:0 auto}.note-card:nth-child(2){transform:rotate(1.2deg)}.diary{padding:44px 24px 38px}}
 @media(max-width:760px){
   nav{display:none}
   .hero{padding:64px 0 54px}.hero .vertical{display:none}
@@ -88,10 +122,11 @@ footer small{letter-spacing:.3em;font-size:12px}
 </style>
 </head>
 <body>
+<div class="komorebi" aria-hidden="true"></div>
 <div class="wrap">
   <header>
     <span class="brand">贝 贝</span>
-    <nav><a href="#photos">照片</a><a href="#music">音乐</a><a href="#video">跨年</a></nav>
+    <nav><a href="#photos">照片</a><a href="#music">音乐</a><a href="#diary">日记</a><a href="#video">跨年</a></nav>
   </header>
 
   <div class="hero">
@@ -129,8 +164,36 @@ footer small{letter-spacing:.3em;font-size:12px}
     </div>
   </section>
 
+  <section id="diary" class="reveal">
+    <div class="sec-head"><span class="no">03</span><h2>碎片日记</h2><span class="jp">小さな日々</span></div>
+    <div class="diary">
+      <span class="tape">DIARY</span>
+      <div class="notes">
+        <article class="note-card">
+          <img src="photo-1.png" alt="日常碎片一" loading="lazy">
+          <p class="date">ある日 · 天津</p>
+          <p>光落下来的地方，<br>日子就慢了一点。</p>
+          <p class="jp-line">木漏れ日の中で、深呼吸。</p>
+        </article>
+        <article class="note-card">
+          <img src="photo-3.png" alt="日常碎片二" loading="lazy">
+          <p class="date">音楽の日</p>
+          <p>戴上耳机，<br>世界就只剩下旋律。</p>
+          <p class="jp-line">好きな曲を、もう一度。</p>
+        </article>
+        <article class="note-card">
+          <img src="newyear-poster.jpg" alt="天津海河跨年夜" loading="lazy">
+          <p class="date">2027.01.01 · 海河</p>
+          <p>倒计时结束，气球升起来。<br>新的一年，慢慢来。</p>
+          <p class="jp-line">あけましておめでとう。</p>
+        </article>
+      </div>
+      <p class="sign">—— 贝贝 の 小さな記録</p>
+    </div>
+  </section>
+
   <section id="video" class="reveal">
-    <div class="sec-head"><span class="no">03</span><h2>跨年</h2><span class="jp">天津 · 海河</span></div>
+    <div class="sec-head"><span class="no">04</span><h2>跨年</h2><span class="jp">天津 · 海河</span></div>
     <div class="video-box">
       <video controls playsinline preload="metadata" poster="newyear-poster.jpg" src="newyear-web.mp4"></video>
     </div>
