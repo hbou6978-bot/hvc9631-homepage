@@ -71,6 +71,21 @@ section{padding:70px 0}
 .video-box video{width:100%;display:block;aspect-ratio:9/16;object-fit:cover;background:#000}
 .video-cap{text-align:center;margin-top:28px;color:var(--muted);letter-spacing:.3em;font-size:14px}
 .video-cap a{color:var(--clay);text-decoration:none;border-bottom:1px solid var(--line)}
+
+/* 分类相册 */
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:-18px 0 34px}
+.filters button{background:none;border:1px solid var(--line);color:var(--muted);font-family:var(--serif);padding:7px 20px;border-radius:999px;cursor:pointer;letter-spacing:.25em;font-size:13px;transition:.3s}
+.filters button:hover,.filters button.on{background:var(--ink);color:var(--oat);border-color:var(--ink)}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.gallery figure{background:var(--paper);padding:12px 12px 6px;box-shadow:0 14px 34px rgba(93,82,62,.12);transition:transform .45s ease,opacity .3s}
+.gallery figure:hover{transform:translateY(-5px) rotate(-.5deg)}
+.gallery figure.hide{display:none}
+.gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;filter:saturate(.92) sepia(.05)}
+.gallery figure.tall img{aspect-ratio:3/4}
+.gallery figcaption{display:flex;justify-content:space-between;padding:12px 4px 8px;font-size:13px;letter-spacing:.22em;color:var(--muted)}
+.gallery figcaption b{font-weight:500;color:var(--ink)}
+@media(max-width:760px){.gallery{grid-template-columns:repeat(2,1fr);gap:16px}}
+@media(max-width:480px){.gallery{grid-template-columns:1fr;max-width:380px;margin:0 auto}}
 /* footer */
 footer{padding:80px 0 56px;text-align:center;color:var(--muted)}
 footer .big{font-size:20px;letter-spacing:.35em;color:var(--ink);margin-bottom:16px}
@@ -126,7 +141,7 @@ footer small{letter-spacing:.3em;font-size:12px}
 <div class="wrap">
   <header>
     <span class="brand">贝 贝</span>
-    <nav><a href="#photos">照片</a><a href="#music">音乐</a><a href="#diary">日记</a><a href="#video">跨年</a></nav>
+    <nav><a href="#photos">照片</a><a href="#gallery">相册</a><a href="#music">音乐</a><a href="#diary">日记</a><a href="#video">跨年</a></nav>
   </header>
 
   <div class="hero">
@@ -148,8 +163,33 @@ footer small{letter-spacing:.3em;font-size:12px}
     </div>
   </section>
 
+
+  <section id="gallery" class="reveal">
+    <div class="sec-head"><span class="no">02</span><h2>分类相册</h2><span class="jp">アルバム</span></div>
+    <div class="filters" id="filters">
+      <button type="button" class="on" data-f="all">全部</button>
+      <button type="button" data-f="newyear">跨年</button>
+      <button type="button" data-f="daily">日常</button>
+      <button type="button" data-f="food">美食</button>
+      <button type="button" data-f="cat">猫</button>
+      <button type="button" data-f="art">画</button>
+    </div>
+    <div class="gallery" id="galleryGrid">
+      <figure data-cat="newyear"><img src="gallery-newyear-clock.jpg" alt="天津世纪钟夜景" loading="lazy"><figcaption><b>世纪钟</b><span>跨年</span></figcaption></figure>
+      <figure data-cat="newyear"><img src="gallery-newyear-doll.jpg" alt="贝贝和玩偶在海河跨年" loading="lazy"><figcaption><b>海河跨年</b><span>跨年</span></figcaption></figure>
+      <figure data-cat="newyear"><img src="gallery-newyear-selfie.jpg" alt="贝贝跨年夜自拍" loading="lazy"><figcaption><b>新年夜</b><span>跨年</span></figcaption></figure>
+      <figure data-cat="daily"><img src="gallery-daily-beads.jpg" alt="拼豆作品墙" loading="lazy"><figcaption><b>拼豆小世界</b><span>日常</span></figcaption></figure>
+      <figure class="tall" data-cat="food"><img src="gallery-food-noodles.jpg" alt="拌面" loading="lazy"><figcaption><b>拌面</b><span>美食</span></figcaption></figure>
+      <figure class="tall" data-cat="food"><img src="gallery-food-toast.jpg" alt="碰杯" loading="lazy"><figcaption><b>碰杯</b><span>美食</span></figcaption></figure>
+      <figure class="tall" data-cat="cat"><img src="gallery-cat.jpg" alt="蓝眼睛猫" loading="lazy"><figcaption><b>蓝眼睛</b><span>猫</span></figcaption></figure>
+      <figure data-cat="art"><img src="gallery-art-wall.jpg" alt="墙绘" loading="lazy"><figcaption><b>墙绘</b><span>画</span></figcaption></figure>
+      <figure class="tall" data-cat="art"><img src="gallery-art-fireworks1.jpg" alt="黑白烟花画一" loading="lazy"><figcaption><b>烟花下 · 一</b><span>画</span></figcaption></figure>
+      <figure class="tall" data-cat="art"><img src="gallery-art-fireworks2.jpg" alt="黑白烟花画二" loading="lazy"><figcaption><b>烟花下 · 二</b><span>画</span></figcaption></figure>
+    </div>
+  </section>
+
   <section id="music" class="reveal">
-    <div class="sec-head"><span class="no">02</span><h2>音乐</h2><span class="jp">レコード</span></div>
+    <div class="sec-head"><span class="no">03</span><h2>音乐</h2><span class="jp">レコード</span></div>
     <div class="player">
       <div class="deck" id="deck" title="点一下，唱片转起来">
         <div class="vinyl"><img src="photo-2.png" alt=""></div>
@@ -165,26 +205,26 @@ footer small{letter-spacing:.3em;font-size:12px}
   </section>
 
   <section id="diary" class="reveal">
-    <div class="sec-head"><span class="no">03</span><h2>碎片日记</h2><span class="jp">小さな日々</span></div>
+    <div class="sec-head"><span class="no">04</span><h2>碎片日记</h2><span class="jp">小さな日々</span></div>
     <div class="diary">
       <span class="tape">DIARY</span>
       <div class="notes">
         <article class="note-card">
-          <img src="photo-1.png" alt="日常碎片一" loading="lazy">
+          <img src="gallery-newyear-clock.jpg" alt="世纪钟" loading="lazy">
           <p class="date">ある日 · 天津</p>
-          <p>光落下来的地方，<br>日子就慢了一点。</p>
+          <p>世纪钟下，<br>新的一年开始了。</p>
           <p class="jp-line">木漏れ日の中で、深呼吸。</p>
         </article>
         <article class="note-card">
-          <img src="photo-3.png" alt="日常碎片二" loading="lazy">
+          <img src="gallery-cat.jpg" alt="猫" loading="lazy">
           <p class="date">音楽の日</p>
-          <p>戴上耳机，<br>世界就只剩下旋律。</p>
+          <p>蓝眼睛的小家伙，<br>治愈一整天。</p>
           <p class="jp-line">好きな曲を、もう一度。</p>
         </article>
         <article class="note-card">
-          <img src="newyear-poster.jpg" alt="天津海河跨年夜" loading="lazy">
+          <img src="gallery-food-toast.jpg" alt="碰杯" loading="lazy">
           <p class="date">2027.01.01 · 海河</p>
-          <p>倒计时结束，气球升起来。<br>新的一年，慢慢来。</p>
+          <p>碰个杯，<br>新的一年，慢慢来。</p>
           <p class="jp-line">あけましておめでとう。</p>
         </article>
       </div>
@@ -193,7 +233,7 @@ footer small{letter-spacing:.3em;font-size:12px}
   </section>
 
   <section id="video" class="reveal">
-    <div class="sec-head"><span class="no">04</span><h2>跨年</h2><span class="jp">天津 · 海河</span></div>
+    <div class="sec-head"><span class="no">05</span><h2>跨年</h2><span class="jp">天津 · 海河</span></div>
     <div class="video-box">
       <video controls playsinline preload="metadata" poster="newyear-poster.jpg" src="newyear-web.mp4"></video>
     </div>
@@ -211,6 +251,12 @@ const deck=document.getElementById('deck'),btn=document.getElementById('playBtn'
 function toggle(){const on=deck.classList.toggle('playing');btn.textContent=on?'❚❚ 暂停':'▶ 播放';}
 deck.addEventListener('click',toggle);btn.addEventListener('click',toggle);
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on')}),{threshold:.12});
+
+const filters=document.getElementById('filters');
+if(filters){filters.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+filters.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));
+const f=b.dataset.f;document.querySelectorAll('#galleryGrid figure').forEach(fig=>{
+fig.classList.toggle('hide',f!=='all'&&fig.dataset.cat!==f);});});}
 document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 </script>
 </body>
